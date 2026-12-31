@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark" data-accent="modrinth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModGest — Modrinth, CurseForge &amp; Fiverr</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop mobile -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Barra Laterale Sinistra (fissa) -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigazione principale">
+      <div class="brand">
+        <span class="brand-logo" data-icon="logo"></span>
+        <div class="brand-text">
+          <div class="brand-name">ModGest</div>
+          <div class="brand-sub">Modrinth · CurseForge · Fiverr</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="home">
+          <span class="nav-icon" data-icon="home"></span>
+          <span>Home</span>
+        </button>
+        <button class="nav-btn" data-view="projects">
+          <span class="nav-icon" data-icon="analytics"></span>
+          <span>Analisi Progetti</span>
+          <span class="nav-badge" id="badge-projects">0</span>
+        </button>
+        <button class="nav-btn" data-view="ideas">
+          <span class="nav-icon" data-icon="spark"></span>
+          <span>Idee &amp; Trend</span>
+        </button>
+        <button class="nav-btn" data-view="telegram">
+          <span class="nav-icon" data-icon="telegram"></span>
+          <span>Log Telegram</span>
+          <span class="nav-badge" id="badge-telegram">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-mode-pill" id="sidebar-mode-pill">
+          <span class="status-dot unconfigured"></span>
+          <span id="sidebar-mode-text">Nessun profilo collegato</span>
+        </div>
+        <button class="nav-btn settings-btn" data-view="settings">
+          <span class="nav-icon" data-icon="settings"></span>
+          <span>Impostazioni</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Principale -->
+    <main class="main-area">
+      <!-- Topbar compatta su mobile / header contestuale -->
+      <div class="mobile-topbar">
+        <button id="mobile-menu-btn" class="icon-btn" aria-label="Apri menu">
+          <span data-icon="menu"></span>
+        </button>
+        <span class="mobile-title">ModGest</span>
+        <button id="mobile-sync-btn" class="icon-btn" aria-label="Aggiorna tutto">
+          <span data-icon="refresh"></span>
+        </button>
+      </div>
+
+      <!-- View: HOME -->
+      <section id="view-home" class="view active">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">Dashboard Creator</div>
+            <h1 class="page-title" id="welcome-title">Bentornato su ModGest</h1>
+            <p class="page-subtitle" id="welcome-subtitle">Monitoraggio unificato di Modrinth, CurseForge, Fiverr e notifiche Telegram.</p>
+          </div>
+          <div class="conn-pills" id="connection-pills"></div>
+        </header>
+
+        <!-- Banner onboarding visibile solo finche' non e' collegato alcun profilo -->
+        <div id="onboarding-banner" class="onboarding-banner hidden">
+          <div>
+            <h3>Collega i tuoi profili reali per iniziare</h3>
+            <p class="muted">ModGest parte completamente vuoto: aggiungi le tue chiavi API (o username Modrinth) in Impostazioni per caricare i tuoi progetti da Modrinth e CurseForge e i tuoi messaggi reali da Fiverr.</p>
+          </div>
+          <button class="btn btn-primary" data-goto="settings">
+            <span class="btn-icon" data-icon="settings"></span>
+            <span>Configura API ora</span>
+          </button>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <!-- Griglia ordinata di 6 Card interattive -->
+        <div class="cards-grid">
+          <!-- Card 1: Top Performer -->
+          <article class="card" id="card-top">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon accent" data-icon="trophy"></span>
+                <div>
+                  <h2>Top Performer</h2>
+                  <p>Progetti e gig con maggiore trazione</p>
+                </div>
+              </div>
+              <button class="link-btn" data-goto="projects" data-filter-seg="top">Vedi tutti →</button>
+            </div>
+            <div class="card-body" id="top-performers-list"></div>
+          </article>
+
+          <!-- Card 2: Progetti con Potenziale -->
+          <article class="card" id="card-potential">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon warn" data-icon="trending"></span>
+                <div>
+                  <h2>Progetti con Potenziale</h2>
+                  <p>Alto engagement ma poca visibilità</p>
+                </div>
+              </div>
+              <button class="link-btn" data-goto="projects" data-filter-seg="potenziale">Analizza →</button>
+            </div>
+            <div class="card-body" id="potential-projects-list"></div>
+          </article>
+
+          <!-- Card 3: Cosa Migliorare (Audit) -->
+          <article class="card" id="card-audit">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon danger" data-icon="alert"></span>
+                <div>
+                  <h2>Cosa Migliorare (Audit)</h2>
+                  <p>Azioni pratiche per far crescere metriche e ordini</p>
+                </div>
+              </div>
+              <button class="link-btn" data-goto="projects" data-filter-seg="migliorare">Dettagli →</button>
+            </div>
+            <div class="card-body" id="audit-preview-list"></div>
+          </article>
+
+          <!-- Card 4: Generatore Nuove Idee -->
+          <article class="card" id="card-ideas">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon purple" data-icon="spark"></span>
+                <div>
+                  <h2>Generatore Nuove Idee</h2>
+                  <p>Mod, datapack e servizi basati sui tuoi dati</p>
+                </div>
+              </div>
+              <button class="link-btn" data-goto="ideas">Esplora →</button>
+            </div>
+            <div class="card-body" id="ideas-preview-list"></div>
+          </article>
+
+          <!-- Card 5: Messaggi Fiverr & Telegram -->
+          <article class="card" id="card-telegram">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon info" data-icon="telegram"></span>
+                <div>
+                  <h2>Messaggi Fiverr &amp; Telegram</h2>
+                  <p>Messaggi reali Fiverr e stato ponte Telegram</p>
+                </div>
+              </div>
+              <button class="link-btn" data-goto="telegram">Apri inbox →</button>
+            </div>
+            <div class="card-body">
+              <div class="tg-status-box" id="tg-card-status"></div>
+              <div id="inbox-preview-list" class="mini-list"></div>
+              <div class="card-actions split">
+                <button class="btn btn-secondary" id="btn-poll-fiverr-home">
+                  <span class="btn-icon" data-icon="refresh"></span>
+                  <span>Aggiorna Fiverr</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-test-tg-home">
+                  <span class="btn-icon" data-icon="telegram"></span>
+                  <span>Test Telegram</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 6: Sincronizzazione Rapida -->
+          <article class="card" id="card-sync">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-icon accent" data-icon="refresh"></span>
+                <div>
+                  <h2>Sincronizzazione Rapida</h2>
+                  <p>Scansione API reali e report istantaneo</p>
+                </div>
+              </div>
+              <span class="pill subtle" id="last-scan-pill">Mai eseguito</span>
+            </div>
+            <div class="card-body sync-card-body">
+              <div id="platform-breakdown-bars"></div>
+              <div class="sync-meta" id="sync-meta-text"></div>
+              <div class="card-actions split">
+                <button class="btn btn-primary" id="btn-sync-all">
+                  <span class="btn-icon" data-icon="refresh"></span>
+                  <span>Aggiorna Tutto</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-send-report-home">
+                  <span class="btn-icon" data-icon="telegram"></span>
+                  <span>Invia Report</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- View: ANALISI PROGETTI -->
+      <section id="view-projects" class="view">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">Catalogo &amp; Metriche</div>
+            <h1 class="page-title">Analisi Progetti</h1>
+            <p class="page-subtitle">Confronta Growth Score, Engagement Ratio, Potenziale e Health Score su tutte le piattaforme.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btn-open-csv">
+              <span class="btn-icon" data-icon="upload"></span>
+              <span>Importa CSV Fiverr</span>
+            </button>
+            <button class="btn btn-primary" id="btn-open-gig">
+              <span class="btn-icon" data-icon="plus"></span>
+              <span>Nuovo Gig Fiverr</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="toolbar card-flat">
+          <div class="search-box">
+            <span class="search-icon" data-icon="search"></span>
+            <input type="text" id="project-search" placeholder="Cerca mod, datapack, gig, tag..." />
+          </div>
+          <div class="toolbar-filters">
+            <select id="filter-platform" class="select-input">
+              <option value="all">Tutte le piattaforme</option>
+              <option value="modrinth">Modrinth</option>
+              <option value="curseforge">CurseForge</option>
+              <option value="fiverr">Fiverr</option>
+            </select>
+            <select id="filter-segment" class="select-input">
+              <option value="all">Tutti i segmenti</option>
+              <option value="top">Top Performer</option>
+              <option value="potenziale">Con Potenziale</option>
+              <option value="migliorare">Da Migliorare</option>
+            </select>
+            <select id="sort-projects" class="select-input">
+              <option value="growth_score">Ordina: Growth Score</option>
+              <option value="downloads">Ordina: Download / View</option>
+              <option value="potential_score">Ordina: Potenziale</option>
+              <option value="health_score">Ordina: Health Score</option>
+              <option value="engagement_ratio">Ordina: Engagement %</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap card-flat">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Progetto / Gig</th>
+                <th>Piattaforma</th>
+                <th>Segmento</th>
+                <th>Download / View</th>
+                <th>Engagement</th>
+                <th>Trend</th>
+                <th>Growth</th>
+                <th>Health</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="projects-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View: IDEE & TREND -->
+      <section id="view-ideas" class="view">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">Crescita &amp; Opportunità</div>
+            <h1 class="page-title">Idee &amp; Trend</h1>
+            <p class="page-subtitle">Suggerimenti mirati generati incrociando i tuoi progetti migliori, i gap di versione e la domanda freelance.</p>
+          </div>
+          <div class="header-actions">
+            <div class="chip-group" id="ideas-filter-chips">
+              <button class="chip active" data-platform="all">Tutte</button>
+              <button class="chip" data-platform="modrinth">Modrinth</button>
+              <button class="chip" data-platform="curseforge">CurseForge</button>
+              <button class="chip" data-platform="fiverr">Fiverr</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Sezione: Nuovi Pack Accattivanti (refreshabile) -->
+        <div class="pack-section card-flat" style="margin-bottom:22px">
+          <div class="settings-card-head" style="margin-bottom:14px">
+            <div>
+              <h3 style="margin:0;font-size:16px">Nuovi Pack Accattivanti</h3>
+              <p class="muted small" style="margin:2px 0 0">Concept originali per modpack, datapack e resource pack sempre diversi ad ogni refresh.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-refresh-packs">
+              <span class="btn-icon" data-icon="refresh"></span>
+              <span>Genera nuove idee pack</span>
+            </button>
+          </div>
+          <div class="ideas-grid" id="pack-ideas-grid"></div>
+        </div>
+
+        <div class="section-divider" style="margin-top:6px">
+          <h3>Suggerimenti basati sui tuoi progetti</h3>
+        </div>
+        <div class="ideas-grid" id="ideas-full-grid"></div>
+
+        <div class="section-divider">
+          <h3>Idee Salvate</h3>
+          <span class="muted" id="saved-ideas-count">0 elementi</span>
+        </div>
+        <div class="saved-ideas-grid" id="saved-ideas-grid"></div>
+      </section>
+
+      <!-- View: LOG TELEGRAM -->
+      <section id="view-telegram" class="view">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">Ponte Notifiche</div>
+            <h1 class="page-title">Messaggi Fiverr &amp; Log Telegram</h1>
+            <p class="page-subtitle">Messaggi reali in ingresso da Fiverr (API / Email IMAP / Webhook), notifiche Modrinth e cronologia invii Telegram.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btn-poll-imap">
+              <span class="btn-icon" data-icon="refresh"></span>
+              <span>Controlla Messaggi Fiverr</span>
+            </button>
+            <button class="btn btn-primary" id="btn-send-report-tg">
+              <span class="btn-icon" data-icon="telegram"></span>
+              <span>Invia Report Stato</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="card-flat" style="margin-bottom:16px">
+          <div class="settings-card-head" style="margin-bottom:10px">
+            <h3 style="margin:0;font-size:15px">Messaggi Fiverr ricevuti</h3>
+            <span class="pill subtle" id="fiverr-msg-count">0 messaggi</span>
+          </div>
+          <div id="fiverr-messages-list" class="logs-list"></div>
+        </div>
+
+        <div class="tg-overview-grid">
+          <div class="card-flat tg-webhook-box">
+            <h3>Endpoint Webhook Locale (Fiverr → Telegram)</h3>
+            <p class="muted">Collega Make, Zapier, n8n o un forwarder email-to-webhook verso questo endpoint locale (nessuno scraping rischioso su Fiverr).</p>
+            <code class="code-line">POST http://127.0.0.1:8765/api/webhooks/fiverr</code>
+            <pre class="code-block">{
+  "sender": "NomeCliente",
+  "event_type": "message",
+  "title": "Nuovo messaggio su Fiverr",
+  "body": "Testo della richiesta ricevuta via email",
+  "url": "https://www.fiverr.com/inbox"
+}</pre>
+          </div>
+
+          <div class="card-flat tg-summary-box" id="tg-summary-panel"></div>
+        </div>
+
+        <div class="toolbar card-flat compact">
+          <div class="chip-group" id="tg-filter-chips">
+            <button class="chip active" data-cat="all">Tutti</button>
+            <button class="chip" data-cat="report">Report</button>
+            <button class="chip" data-cat="test">Test</button>
+            <button class="chip" data-cat="fiverr">Fiverr</button>
+            <button class="chip" data-cat="modrinth">Modrinth</button>
+            <button class="chip" data-cat="curseforge">CurseForge</button>
+          </div>
+          <button class="btn btn-ghost" id="btn-clear-tg-logs">
+            <span class="btn-icon" data-icon="trash"></span>
+            <span>Svuota Log</span>
+          </button>
+        </div>
+
+        <div class="logs-list" id="tg-logs-list"></div>
+      </section>
+
+      <!-- View: IMPOSTAZIONI -->
+      <section id="view-settings" class="view">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">Preferenze &amp; Sicurezza</div>
+            <h1 class="page-title">Impostazioni</h1>
+            <p class="page-subtitle">Personalizza tema, colori d'accento e credenziali API salvate esclusivamente sul tuo PC in <code>config/config.json</code>.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-save-test-settings">
+              <span class="btn-icon" data-icon="check"></span>
+              <span>Salva e Testa Connessioni</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Esiti test connessioni -->
+        <div id="test-results-panel" class="test-results hidden"></div>
+
+        <form id="settings-form" class="settings-grid" autocomplete="off">
+          <!-- Aspetto & Tema -->
+          <div class="card-flat settings-card span-2">
+            <h3>Aspetto &amp; Tema</h3>
+            <div class="theme-controls">
+              <div class="control-block">
+                <label class="field-label">Modalità Schermo</label>
+                <div class="segmented" id="theme-segmented">
+                  <button type="button" class="seg-btn" data-theme-choice="dark">
+                    <span data-icon="moon"></span> Dark
+                  </button>
+                  <button type="button" class="seg-btn" data-theme-choice="light">
+                    <span data-icon="sun"></span> Light
+                  </button>
+                  <button type="button" class="seg-btn" data-theme-choice="system">
+                    <span data-icon="monitor"></span> Sistema
+                  </button>
+                </div>
+              </div>
+              <div class="control-block">
+                <label class="field-label">Colore d'Accento</label>
+                <div class="accent-swatches" id="accent-swatches">
+                  <button type="button" class="swatch" data-accent-choice="modrinth">
+                    <span class="swatch-dot" style="background:#1bd96a"></span> Modrinth
+                  </button>
+                  <button type="button" class="swatch" data-accent-choice="curseforge">
+                    <span class="swatch-dot" style="background:#f16436"></span> CurseForge
+                  </button>
+                  <button type="button" class="swatch" data-accent-choice="blue">
+                    <span class="swatch-dot" style="background:#3b82f6"></span> Blu Moderno
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modrinth -->
+          <div class="card-flat settings-card">
+            <div class="settings-card-head">
+              <span class="platform-badge modrinth">Modrinth API v2</span>
+              <span class="muted small">Username pubblico o PAT</span>
+            </div>
+            <label class="field">
+              <span>Username / Handle</span>
+              <input type="text" name="modrinth_username" placeholder="es. diesse2007" />
+            </label>
+            <label class="field">
+              <span>Modrinth API Key (opzionale, per notifiche/bozze)</span>
+              <div class="secret-input">
+                <input type="password" name="modrinth_api_key" placeholder="mrp_..." />
+                <button type="button" class="eye-btn" aria-label="Mostra o nascondi chiave" data-toggle-secret></button>
+              </div>
+            </label>
+          </div>
+
+          <!-- CurseForge -->
+          <div class="card-flat settings-card">
+            <div class="settings-card-head">
+              <span class="platform-badge curseforge">CurseForge API v1</span>
+              <span class="muted small">Bastano Username + API Token</span>
+            </div>
+            <label class="field">
+              <span>Username CurseForge</span>
+              <input type="text" name="curseforge_username" placeholder="es. diesse2007" />
+            </label>
+            <label class="field">
+              <span>CurseForge API Key / Token</span>
+              <div class="secret-input">
+                <input type="password" name="curseforge_api_key" placeholder="$2a$10$..." />
+                <button type="button" class="eye-btn" aria-label="Mostra o nascondi chiave" data-toggle-secret></button>
+              </div>
+            </label>
+          </div>
+
+          <!-- Telegram (preimpostato) -->
+          <div class="card-flat settings-card">
+            <div class="settings-card-head">
+              <span class="platform-badge telegram">Telegram Bot API</span>
+              <span class="pill top">Preimpostato</span>
+            </div>
+            <p class="muted small" style="margin:0">Il bot Telegram di <strong>ModGest</strong> è già preimpostato e gestito automaticamente dal software: non richiede alcuna configurazione manuale.</p>
+          </div>
+
+          <!-- Analisi -->
+          <div class="card-flat settings-card">
+            <div class="settings-card-head">
+              <span class="platform-badge system">Analisi &amp; Notifiche</span>
+              <span class="muted small">Regole Audit</span>
+            </div>
+            <label class="field">
+              <span>Versione Minecraft target per Audit</span>
+              <input type="text" name="target_mc_version" placeholder="1.21.4" />
+            </label>
+            <label class="toggle-row">
+              <span>Inoltra automaticamente i nuovi eventi reali a Telegram</span>
+              <input type="checkbox" name="auto_notify_new_events" />
+            </label>
+          </div>
+
+          <!-- Fiverr modulare -->
+          <div class="card-flat settings-card span-2">
+            <div class="settings-card-head">
+              <span class="platform-badge fiverr">Fiverr — API, Messaggi IMAP &amp; Webhook</span>
+              <span class="muted small">Solo dati reali (zero scraping rischioso)</span>
+            </div>
+            <p class="muted small" style="margin:0">Poiché Fiverr non offre una API pubblica semplice per leggere la chat privata, puoi ricevere i <strong>messaggi reali di Fiverr</strong> collegando il tuo <strong>Endpoint API + Token</strong>, oppure la casella email dove arrivano le notifiche ufficiali da <code>fiverr.com</code> (IMAP SSL), oppure un Webhook (Make/Zapier/n8n).</p>
+            <div class="settings-subgrid">
+              <label class="field">
+                <span>Modalità Fiverr</span>
+                <select name="fiverr_mode" class="select-input full">
+                  <option value="auto">Automatica (API → IMAP → Manuale/CSV)</option>
+                  <option value="api">Endpoint API Custom + Key</option>
+                  <option value="imap">Email Ufficiali Fiverr (IMAP SSL)</option>
+                  <option value="webhook">Webhook Locale</option>
+                  <option value="manual">Manuale / Importazione CSV</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Fiverr API Key / Token (opzionale)</span>
+                <div class="secret-input">
+                  <input type="password" name="fiverr_api_key" placeholder="Token opzionale o chiave bridge" />
+                  <button type="button" class="eye-btn" aria-label="Mostra o nascondi token" data-toggle-secret></button>
+                </div>
+              </label>
+              <label class="field">
+                <span>Endpoint API Custom (opzionale)</span>
+                <input type="text" name="fiverr_api_endpoint" placeholder="https://tuo-bridge.locale/gigs" />
+              </label>
+              <label class="field">
+                <span>Webhook Secret (header X-Webhook-Secret)</span>
+                <div class="secret-input">
+                  <input type="password" name="fiverr_webhook_secret" placeholder="Opzionale ma consigliato" />
+                  <button type="button" class="eye-btn" aria-label="Mostra o nascondi secret" data-toggle-secret></button>
+                </div>
+              </label>
+            </div>
+
+            <div class="imap-box">
+              <div class="imap-title">Forwarding Email IMAP per messaggi Fiverr → Telegram (opzionale)</div>
+              <div class="settings-subgrid">
+                <label class="field">
+                  <span>Host IMAP</span>
+                  <input type="text" name="fiverr_imap_host" placeholder="imap.gmail.com" />
+                </label>
+                <label class="field">
+                  <span>Porta IMAP SSL</span>
+                  <input type="number" name="fiverr_imap_port" placeholder="993" />
+                </label>
+                <label class="field">
+                  <span>Email</span>
+                  <input type="text" name="fiverr_imap_user" placeholder="tuamail@gmail.com" />
+                </label>
+                <label class="field">
+                  <span>App Password</span>
+                  <div class="secret-input">
+                    <input type="password" name="fiverr_imap_password" placeholder="Password per app" />
+                    <button type="button" class="eye-btn" aria-label="Mostra o nascondi password" data-toggle-secret></button>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Dettaglio Progetto -->
+  <div id="project-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card large">
+      <div class="modal-head">
+        <div id="project-modal-title"></div>
+        <button class="icon-btn" data-close-modal="project-modal" aria-label="Chiudi">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="modal-body" id="project-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Nuovo Gig Fiverr -->
+  <div id="gig-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Aggiungi Gig Fiverr Manuale</h3>
+        <button class="icon-btn" data-close-modal="gig-modal" aria-label="Chiudi">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <form id="gig-form" class="modal-body form-stack">
+        <label class="field"><span>Titolo Gig *</span><input type="text" name="title" required placeholder="es. Custom Fabric Mod 1.21.4" /></label>
+        <label class="field"><span>Descrizione breve</span><textarea name="summary" rows="3" placeholder="Cosa include il servizio, pacchetti e punti forti..."></textarea></label>
+        <div class="form-row-3">
+          <label class="field"><span>Views / Impressions</span><input type="number" name="views" min="0" value="0" /></label>
+          <label class="field"><span>Salvataggi</span><input type="number" name="saves" min="0" value="0" /></label>
+          <label class="field"><span>Ordini Totali</span><input type="number" name="orders" min="0" value="0" /></label>
+        </div>
+        <div class="form-row-3">
+          <label class="field"><span>Ordini Attivi</span><input type="number" name="active_orders" min="0" value="0" /></label>
+          <label class="field"><span>Prezzo Base ($)</span><input type="number" name="price_usd" min="0" step="0.5" value="0" /></label>
+          <label class="field"><span>Consegna (giorni)</span><input type="number" name="delivery_days" min="1" value="5" /></label>
+        </div>
+        <div class="form-row-2">
+          <label class="field"><span>Rating (0–5)</span><input type="number" name="rating" min="0" max="5" step="0.1" value="0" /></label>
+          <label class="field"><span>URL Gig</span><input type="url" name="url" placeholder="https://www.fiverr.com/..." /></label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="gig-modal">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva Gig</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Import CSV Fiverr -->
+  <div id="csv-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Importa CSV Fiverr</h3>
+        <button class="icon-btn" data-close-modal="csv-modal" aria-label="Chiudi">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="muted small">Incolla il contenuto CSV oppure carica un file <code>.csv</code>. Colonne supportate: <code>title, impressions, saves, orders, active_orders, rating, reviews, price, delivery_days, summary, url</code>.</p>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="file-input" />
+        <textarea id="csv-text-input" rows="7" placeholder="title,impressions,saves,orders,price,delivery_days,summary&#10;Custom Minecraft Mod,2400,90,15,65,5,Mod Fabric/NeoForge personalizzate"></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="csv-modal">Annulla</button>
+          <button type="button" class="btn btn-primary" id="btn-submit-csv">Importa Ora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/icons.js"></script>
+  <script src="/static/charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

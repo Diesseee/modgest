@@ -1,0 +1,36 @@
+{
+  "last_scan_at": "2026-12-31T13:44:31.796573+00:00",
+  "telegram_logs": [
+    {
+      "id": "tg-0a7ceace",
+      "category": "modrinth",
+      "title": "Promemoria Idea: Velvet Tempest",
+      "preview": "[Modrinth] Promemoria Idea: Velvet Tempest: Automazione essenziale, treni e logistica senza centinaia di ricette dispersive. Ogni bioma ha un evento unico settimanale con ricompense rare.\nSforzo: Medio | Fit score: 97",
+      "created_at": "2026-12-31T01:52:58.118696+00:00",
+      "chat_id": "9058837781",
+      "status": "error",
+      "detail": "Forbidden: the bot can't send messages to the bot"
+    }
+  ],
+  "fiverr_gigs": [],
+  "saved_ideas": [
+    {
+      "id": "idea-fiverr-service",
+      "platform": "fiverr",
+      "kind": "Servizio su misura",
+      "title": "Offri porting & fix crash Datapack (26.3)",
+      "score": 86,
+      "effort": "Basso",
+      "trend_label": "Monetizzazione diretta",
+      "rationale": "Puoi valorizzare l'esperienza reale dimostrata con 'Eggs - Cobblemon Addon' proponendo porting e ottimizzazioni su Fiverr.",
+      "tags": [
+        "fiverr",
+        "datapack",
+        "porting",
+        "26.3"
+      ]
+    }
+  ],
+  "seen_event_ids": [],
+  "inbox_events": []
+}
