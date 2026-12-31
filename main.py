@@ -338,12 +338,12 @@ def api_save_and_test(
 ) -> Dict[str, Any]:
     session = get_session(request, response)
 
-    # 1. Aggiorna Modrinth / CurseForge solo nella sessione
-mod_updates = _extract_session_mod_updates(payload)
-with _state_lock:
-    for key, value in mod_updates.items():
-        if value is not None and not (isinstance(value, str) and value.strip() == ""):
-            session[key] = value.strip() if isinstance(value, str) else value
+    # 1. Aggiorna Modrinth / CurseForge solo nella sessione (senza sovrascrivere con stringhe vuote)
+    mod_updates = _extract_session_mod_updates(payload)
+    with _state_lock:
+        for key, value in mod_updates.items():
+            if value is not None and not (isinstance(value, str) and value.strip() == ""):
+                session[key] = value.strip() if isinstance(value, str) else value
 
     # 2. Aggiorna Telegram / resto configurazione su config/settings come prima
     telegram_payload = _strip_mod_keys_from_payload(payload)
