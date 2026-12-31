@@ -1,0 +1,19 @@
+# Segreti e dati locali
+.env
+config/config.json
+config/data_store.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
