@@ -1,13 +1,10 @@
 import base64
 import hashlib
+import hmac
 import json
-import os
 import secrets
-from typing import Any, Dict, Optional
 
-import requests
-from fastapi import HTTPException, Request, Response
-from pydantic import BaseModel
+from fastapi import Request, Response
 
 # --- Sessioni isolate in memoria (zero dati condivisi tra utenti) ---
 _SESSIONS: Dict[str, Dict[str, Any]] = {}
@@ -16,8 +13,8 @@ SESSION_COOKIE_NAME = "modgest_session"
 
 def _empty_session() -> Dict[str, Any]:
     return {
-        "settings": {},          # modrinth_username, curseforge_api_key, telegram_chat_id, ecc.
-        "dashboard": None,       # cache dashboard solo di questa sessione
+        "settings": {},
+        "dashboard": None,
         "events": [],
         "saved_ideas": [],
         "fiverr_gigs": [],
@@ -40,12 +37,11 @@ def get_session(request: Request, response: Response) -> Dict[str, Any]:
             httponly=True,
             samesite="lax",
             secure=is_https,
-            max_age=60 * 60 * 24 * 7,  # 7 giorni (finché il server resta attivo)
+            max_age=60 * 60 * 24 * 7,
         )
     return _SESSIONS[sid]
 
 
-# --- Cifratura leggera (PBKDF2 + XOR stream cifrato con HMAC) senza dipendenze extra ---
 def _derive_key_and_mac(passphrase: str, salt: bytes) -> tuple[bytes, bytes]:
     material = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 150_000, dklen=64)
     return material[:32], material[32:]
@@ -68,7 +64,6 @@ def encrypt_payload(data: Dict[str, Any], passphrase: str) -> Dict[str, str]:
     enc_key, mac_key = _derive_key_and_mac(passphrase, salt)
     ks = _keystream(enc_key, nonce, len(raw))
     cipher = bytes(a ^ b for a, b in zip(raw, ks))
-    import hmac
     tag = hmac.new(mac_key, salt + nonce + cipher, hashlib.sha256).hexdigest()
     return {
         "v": "1",
@@ -80,7 +75,6 @@ def encrypt_payload(data: Dict[str, Any], passphrase: str) -> Dict[str, str]:
 
 
 def decrypt_payload(envelope: Dict[str, str], passphrase: str) -> Dict[str, Any]:
-    import hmac
     salt = base64.b64decode(envelope["salt"])
     nonce = base64.b64decode(envelope["nonce"])
     cipher = base64.b64decode(envelope["cipher"])
@@ -93,11 +87,10 @@ def decrypt_payload(envelope: Dict[str, str], passphrase: str) -> Dict[str, Any]
     return json.loads(raw.decode("utf-8"))
 
 
-# --- Payload API ---
 class TelegramBackupPayload(BaseModel):
     chat_id: str
     passphrase: str
-    bot_token: Optional[str] = None  # opzionale: se vuoto usa TELEGRAM_BOT_TOKEN dell'env
+    bot_token: Optional[str] = None
 
 
 class TelegramRestorePayload(BaseModel):
@@ -115,7 +108,7 @@ def _resolve_bot_token(session_settings: Dict[str, Any], override_token: Optiona
         raise HTTPException(status_code=400, detail="Token del bot Telegram non configurato.")
     return token
 
-
+# --- Routes Backup/Ripristino Sessione su Telegram ---
 @app.post("/api/session/backup-telegram")
 def api_session_backup_telegram(
     payload: TelegramBackupPayload,
@@ -147,7 +140,6 @@ def api_session_backup_telegram(
         raise HTTPException(status_code=502, detail=f"Errore Telegram API: {resp.text}")
 
     return {"ok": True, "message": "Backup cifrato inviato su Telegram."}
-
 
 @app.post("/api/session/restore-telegram")
 def api_session_restore_telegram(
